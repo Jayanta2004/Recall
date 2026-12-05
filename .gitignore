@@ -1,0 +1,9 @@
+# Dependencies and build output
+node_modules
+dist
+*.tsbuildinfo
+*.local
+
+# Secrets and personal data
+backend/.env
+backend/data/

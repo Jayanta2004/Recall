@@ -1,0 +1,18 @@
+{
+  "name": "recall",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AI flashcards: turn notes, PDFs or a topic into flashcards and quizzes with Claude.",
+  "scripts": {
+    "setup": "npm install --include=dev && npm install --include=dev --prefix backend && npm install --include=dev --prefix frontend",
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "build": "npm run build --prefix frontend",
+    "start": "npm run build && npm start --prefix backend",
+    "test": "npm test --prefix backend",
+    "serve": "npm start --prefix backend",
+    "upload-data": "npm run upload-data --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

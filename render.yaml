@@ -1,0 +1,30 @@
+# Render Blueprint for the Recall backend (API only; the frontend is on Vercel).
+# In Render: New > Blueprint, then pick this repository.
+services:
+  - type: web
+    name: recall-api
+    runtime: node
+    # Singapore is closest to India; pick the same region for your Neon database.
+    region: singapore
+    rootDir: backend
+    # Free plan: the server sleeps when unused and its files are wiped,
+    # so decks are kept in a Neon Postgres database instead (DATABASE_URL).
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      # Render asks you for these two when you create the Blueprint; they are never stored in this file.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: HOST
+        value: 0.0.0.0
+      # Requests pass through two proxies: Vercel, then Render.
+      - key: TRUST_PROXY
+        value: "2"
+      - key: AI_DAILY_LIMIT
+        value: "60"
+      - key: NODE_VERSION
+        value: "22"
