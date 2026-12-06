@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { useRefreshDecks } from "../App";
 import { Icon } from "../components/Icon";
-import { EmptyState, Meter, Modal, PageHeader, Skeleton, timeAgo, useToast } from "../components/ui";
+import { EmptyState, Meter, Modal, PageHeader, Skeleton, timeAgo, useConfirm, useToast } from "../components/ui";
 import { href, navigate } from "../router";
 import type { DeckSummary } from "../types";
 
@@ -17,6 +17,7 @@ export function Library() {
   const fileRef = useRef<HTMLInputElement>(null);
   const toast = useToast();
   const refresh = useRefreshDecks();
+  const [confirm, confirmDialog] = useConfirm();
 
   const load = () => api.decks().then((r) => setDecks(r.decks), (e) => toast("error", e.message));
   useEffect(() => void load(), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -30,6 +31,23 @@ export function Library() {
     );
     return list;
   }, [decks, subject, sort, filter]);
+
+  function askDelete(d: DeckSummary) {
+    confirm({
+      title: "Delete deck?",
+      body: `"${d.title}" and its ${d.cardCount} ${d.cardCount === 1 ? "card" : "cards"} and review history will be permanently deleted.`,
+      action: "Delete deck",
+      onConfirm: () =>
+        api.deleteDeck(d.id).then(
+          () => {
+            toast("success", "Deck deleted.");
+            setDecks((list) => list && list.filter((x) => x.id !== d.id));
+            refresh();
+          },
+          (e) => toast("error", e.message),
+        ),
+    });
+  }
 
   async function importFile(file: File) {
     try {
@@ -120,7 +138,8 @@ export function Library() {
       ) : (
         <div className="deck-grid">
           {shown.map((d) => (
-            <a key={d.id} className="deck-tile" href={href(`/decks/${d.id}`)}>
+            <div key={d.id} className="deck-tile-wrap">
+            <a className="deck-tile" href={href(`/decks/${d.id}`)}>
               <div className="deck-tile-top">
                 <span className="tag">{d.subject}</span>
                 {d.dueCount > 0 ? <span className="pill pill-accent">{d.dueCount} due</span> : <span className="pill">Up to date</span>}
@@ -144,11 +163,16 @@ export function Library() {
               <Meter value={d.mastery} />
               <span className="text-muted small">Updated {timeAgo(d.updatedAt)}</span>
             </a>
+            <button className="icon-btn tile-delete" onClick={() => askDelete(d)} aria-label={`Delete ${d.title}`} title="Delete deck">
+              <Icon name="trash" size={16} />
+            </button>
+            </div>
           ))}
         </div>
       )}
 
       {creating && <CreateDeckModal onClose={() => setCreating(false)} />}
+      {confirmDialog}
     </>
   );
 }

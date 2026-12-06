@@ -68,6 +68,24 @@ export function DeckDetail({ id }: { id: string }) {
     );
   }
 
+  function askDelete() {
+    setMenu(false);
+    confirm({
+      title: "Delete deck?",
+      body: `"${deck!.title}" and its ${deck!.cards.length} ${deck!.cards.length === 1 ? "card" : "cards"} and review history will be permanently deleted.`,
+      action: "Delete deck",
+      onConfirm: () =>
+        api.deleteDeck(deck!.id).then(
+          () => {
+            toast("success", "Deck deleted.");
+            refresh();
+            navigate("/library");
+          },
+          (e) => toast("error", e.message),
+        ),
+    });
+  }
+
   return (
     <>
       <PageHeader
@@ -96,6 +114,9 @@ export function DeckDetail({ id }: { id: string }) {
             <a className={`btn btn-secondary ${deck.cards.length ? "" : "disabled"}`} href={deck.cards.length ? href(`/decks/${deck.id}/write`) : undefined} aria-disabled={!deck.cards.length}>
               <Icon name="pen" size={15} /> Write
             </a>
+            <button className="btn btn-secondary btn-delete" onClick={askDelete}>
+              <Icon name="trash" size={15} /> Delete
+            </button>
             <div className="menu-wrap">
               <button className="btn btn-secondary btn-icon" onClick={() => setMenu((m) => !m)} aria-label="More actions" aria-expanded={menu}>
                 <Icon name="dots" />
@@ -134,27 +155,7 @@ export function DeckDetail({ id }: { id: string }) {
                       <Icon name="download" size={15} /> Export for Anki / Quizlet
                     </a>
                     <hr />
-                    <button
-                      role="menuitem"
-                      className="danger"
-                      onClick={() => {
-                        setMenu(false);
-                        confirm({
-                          title: "Delete deck?",
-                          body: `"${deck.title}" and its ${deck.cards.length} cards and review history will be permanently deleted.`,
-                          action: "Delete deck",
-                          onConfirm: () =>
-                            api.deleteDeck(deck.id).then(
-                              () => {
-                                toast("success", "Deck deleted.");
-                                refresh();
-                                navigate("/library");
-                              },
-                              (e) => toast("error", e.message),
-                            ),
-                        });
-                      }}
-                    >
+                    <button role="menuitem" className="danger" onClick={askDelete}>
                       <Icon name="trash" size={15} /> Delete deck
                     </button>
                   </div>

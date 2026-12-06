@@ -593,3 +593,11 @@ tr:hover .row-actions .icon-btn { opacity: 1; }
 .boot .spinner { width: 28px; height: 28px; color: var(--accent); margin-bottom: 8px; }
 .boot p { margin: 0; font-weight: 600; }
 .boot .boot-note { font-weight: 400; font-size: 0.875rem; color: var(--muted); }
+
+/* Deleting decks */
+.btn-delete { color: var(--danger); }
+.btn-delete:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.deck-tile-wrap { position: relative; display: flex; }
+.deck-tile-wrap > .deck-tile { flex: 1; min-width: 0; }
+.tile-delete { position: absolute; right: 0.8rem; bottom: 0.75rem; width: 32px; height: 32px; }
+.tile-delete:hover, .tile-delete:focus-visible { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
